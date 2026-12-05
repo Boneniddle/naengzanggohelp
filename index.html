@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>냉털 & 장보기 밥상 - 냉장고 파먹기 & 마트 레시피 추천</title>
+  <meta name="description" content="집에 남은 반찬이나 마트에서 고른 식재료를 추가하면 만들 수 있는 한식·집밥 요리와 유튜브 레시피를 바로 추천해 드립니다." />
+
+  <!-- =========================================================
+       [GA4 연동 영역] 배포 후 아래 주석을 해제하고 G-XXXXXXXXXX를
+       본인의 Google Analytics 4 측정 ID로 교체하세요.
+  ========================================================== -->
+  <!--
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+  -->
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              200: '#fed7aa',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+    * {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeInUp 0.25s ease-out forwards;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-animate {
+      animation: toastIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-800 min-h-screen pb-28">
+
+  <!-- 상단 고정 헤더 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200 shadow-sm">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <!-- 클릭 시 메인화면 복귀(초기화) 버튼 -->
+      <button
+        id="homeResetBtn"
+        type="button"
+        aria-label="냉털 & 장보기 밥상 메인화면으로 돌아가기"
+        class="group flex items-center gap-2.5 text-left rounded-xl px-1.5 py-1 -ml-1.5 transition-all hover:bg-orange-50 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-brand-500"
+      >
+        <span class="w-9 h-9 rounded-xl bg-brand-500 text-white flex items-center justify-center text-lg shadow-sm group-hover:bg-brand-600 transition-colors">
+          🍳
+        </span>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-stone-900 leading-tight group-hover:text-brand-600 transition-colors">
+            냉털 &amp; 장보기 밥상
+          </h1>
+          <p class="text-[11px] text-stone-500 leading-tight">
+            남는 반찬·마트 재료로 오늘의 메뉴 찾기
+          </p>
+        </div>
+      </button>
+
+      <!-- 우측 액션: 초기화 & 장바구니 -->
+      <div class="flex items-center gap-1.5">
+        <button
+          id="clearSelectedBtn"
+          type="button"
+          class="hidden text-xs font-semibold text-stone-500 hover:text-stone-800 bg-stone-100 hover:bg-stone-200 px-2.5 py-2 rounded-lg transition-colors"
+        >
+          선택 비우기
+        </button>
+        <button
+          id="openCartHeaderBtn"
+          type="button"
+          aria-label="장바구니 메모 열기"
+          class="relative flex items-center gap-1.5 bg-stone-900 hover:bg-stone-800 active:scale-95 text-white text-xs font-bold px-3 py-2 rounded-xl transition-all shadow-sm"
+        >
+          <span>🛒</span>
+          <span class="hidden sm:inline">장바구니</span>
+          <span id="headerCartBadge" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[11px] font-bold bg-brand-500 text-white rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- 1. 식재료 검색 & 직접 추가 섹션 -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/80 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-stone-800 flex items-center gap-1.5">
+          <span>🔍</span> 재료 검색 또는 마트 코너별 선택
+        </h2>
+        <span class="text-[11px] text-stone-400">고등어·삼겹살 등 세부명 검색 가능</span>
+      </div>
+
+      <!-- 검색 입력창 -->
+      <form id="searchForm" class="relative flex gap-2">
+        <div class="relative flex-1">
+          <input
+            id="ingredientSearch"
+            type="text"
+            autocomplete="off"
+            placeholder="예: 고등어, 삼겹살, 무, 김치, 어묵볶음..."
+            class="w-full pl-3.5 pr-9 py-2.5 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-100 transition-all"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            aria-label="검색어 지우기"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-1"
+          >
+            ✕
+          </button>
+        </div>
+        <button
+          type="submit"
+          class="shrink-0 px-3.5 py-2.5 bg-brand-500 hover:bg-brand-600 active:scale-95 text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm"
+        >
+          + 추가
+        </button>
+      </form>
+
+      <!-- 유의어/자동완성 추천 영역 -->
+      <div id="searchSuggestionBox" class="hidden bg-orange-50/80 border border-orange-200/80 rounded-xl p-2.5 space-y-1.5">
+        <p id="synonymHintText" class="text-xs text-brand-700 font-medium hidden"></p>
+        <div id="searchSuggestionList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- 선택된 재료 바 -->
+      <div id="selectedArea" class="hidden pt-1 border-t border-stone-100">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-stone-700">
+            선택한 재료 <span id="selectedCount" class="text-brand-600">0</span>개
+          </span>
+          <span class="text-[11px] text-stone-400">탭하면 제거됩니다</span>
+        </div>
+        <div id="selectedChips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- 5대 마트 카테고리 탭 -->
+      <div class="pt-1">
+        <div id="categoryTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" role="tablist"></div>
+        <div id="ingredientChips" class="flex flex-wrap gap-1.5 pt-2.5"></div>
+      </div>
+    </section>
+
+    <!-- 2. 요리 종류 필터 & 결과 헤더 -->
+    <section class="space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-stone-900 flex items-center gap-1.5">
+            <span>🍽️</span> 추천 요리
+            <span id="resultCountBadge" class="text-xs font-bold text-brand-600 bg-orange-100 px-2 py-0.5 rounded-full">62</span>
+          </h2>
+          <p id="resultSubtext" class="text-xs text-stone-500 mt-0.5">
+            재료를 고르면 일치율이 높은 순서대로 정렬됩니다.
+          </p>
+        </div>
+      </div>
+
+      <!-- 요리 종류 필터 탭 -->
+      <div id="recipeFilterTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- 추천 레시피 카드 리스트 -->
+      <div id="recipeList" class="space-y-3.5"></div>
+    </section>
+  </main>
+
+  <!-- 하단 플로팅 장바구니 바 (장바구니에 항목이 있을 때 표시) -->
+  <div id="floatingCartBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-2xl">
+    <button
+      id="openCartFloatingBtn"
+      type="button"
+      class="w-full flex items-center justify-between bg-stone-900/95 hover:bg-stone-800 backdrop-blur text-white px-4 py-3.5 rounded-2xl shadow-xl border border-stone-700/60 transition-all active:scale-[0.99]"
+    >
+      <div class="flex items-center gap-2.5">
+        <span class="text-lg">🛒</span>
+        <div class="text-left">
+          <p class="text-xs sm:text-sm font-bold leading-tight">
+            마트 장바구니 메모 <span id="floatingCartCount" class="text-orange-400">0</span>개
+          </p>
+          <p id="floatingCartPreview" class="text-[11px] text-stone-300 truncate max-w-[200px] sm:max-w-[360px]"></p>
+        </div>
+      </div>
+      <span class="text-xs font-bold bg-brand-500 px-3 py-1.5 rounded-xl shrink-0">메모 보기</span>
+    </button>
+  </div>
+
+  <!-- 장바구니 메모 모달 -->
+  <div id="cartModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-[2px] p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[85vh] flex flex-col overflow-hidden animate-fade-in">
+      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
+        <div>
+          <h3 id="cartModalTitle" class="text-base font-extrabold text-stone-900 flex items-center gap-1.5">
+            <span>🛒</span> 마트 장바구니 메모
+          </h3>
+          <p class="text-xs text-stone-500 mt-0.5">부족한 재료를 체크하며 장을 보세요 (자동 저장)</p>
+        </div>
+        <button id="closeCartModalBtn" type="button" aria-label="장바구니 닫기" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 font-bold">
+          ✕
+        </button>
+      </div>
+
+      <!-- 장바구니 직접 입력 -->
+      <form id="cartAddForm" class="px-5 pt-3 pb-2 flex gap-2">
+        <input
+          id="cartManualInput"
+          type="text"
+          placeholder="살 재료 직접 추가 (예: 식용유, 대파)"
+          class="flex-1 px-3 py-2 text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:border-brand-500"
+        />
+        <button type="submit" class="px-3.5 py-2 bg-stone-800 hover:bg-stone-900 text-white text-xs font-bold rounded-xl shrink-0">
+          추가
+        </button>
+      </form>
+
+      <!-- 장바구니 아이템 리스트 -->
+      <div id="cartItemList" class="px-5 py-3 overflow-y-auto flex-1 space-y-2"></div>
+
+      <!-- 장바구니 하단 버튼 -->
+      <div class="px-5 py-4 border-t border-stone-100 bg-stone-50/80 flex items-center gap-2">
+        <button
+          id="copyCartBtn"
+          type="button"
+          class="flex-1 py-2.5 bg-brand-500 hover:bg-brand-600 text-white text-xs sm:text-sm font-bold rounded-xl transition-colors"
+        >
+          📋 장바구니 복사
+        </button>
+        <button
+          id="clearCheckedCartBtn"
+          type="button"
+          class="px-3 py-2.5 bg-white hover:bg-stone-100 border border-stone-200 text-stone-600 text-xs font-semibold rounded-xl transition-colors"
+        >
+          완료 삭제
+        </button>
+        <button
+          id="clearAllCartBtn"
+          type="button"
+          class="px-3 py-2.5 bg-white hover:bg-red-50 border border-stone-200 text-red-500 text-xs font-semibold rounded-xl transition-colors"
+        >
+          전체 비우기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-stone-900/95 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap pointer-events-none"></div>
+
+  <script>
+    /* =========================================================================
+       1. Analytics(GA4) 확장용 이벤트 트래커
+       - 상단 <head>에 GA4 스크립트를 연결하면 window.gtag를 통해 자동 전송됩니다.
+    ========================================================================= */
+    const Analytics = {
+      track(eventName, params = {}) {
+        const payload = {
+          app_name: 'naengteol_mart_bapsang',
+          app_version: '1.1',
+          ...params
+        };
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', eventName, payload);
+        }
+        // 개발/디버깅 시 콘솔에서 이벤트 확인 가능
+        // console.debug('[GA4 Event]', eventName, payload);
+      }
+    };
+
+    /* =========================================================================
+       2. 식재료 카테고리(5대 마트 코너) & 유의어 매핑 데이터
+    ========================================================================= */
+    const INGREDIENT_CATEGORIES = [
+      {
+        id: 'meat',
+        label: '🥩 고기·가공육',
+        items: ['돼지고기', '소고기', '닭고기', '스팸', '소시지', '베이컨', '대패삼겹살', '다짐육', '차돌박이', '닭가슴살']
+      },
+      {
+        id: 'seafood',
+        label: '🐟 해산물·생선',
+        items: ['생선', '오징어', '새우', '참치캔', '어묵', '바지락', '명란', '멸치', '미역', '김']
+      },
+      {
+        id: 'veg',
+        label: '🥬 채소·버섯',
+        items: ['무', '양파', '대파', '감자', '애호박', '콩나물', '배추', '양배추', '버섯', '부추', '당근', '청양고추', '시금치', '가지', '오이', '숙주', '토마토']
+      },
+      {
+        id: 'basic',
+        label: '🥚 기본·두부·면',
+        items: ['계란', '두부', '순두부', '밥', '라면', '국수', '우동면', '떡', '만두', '치즈', '카레가루', '식빵', '파스타면', '당면']
+      },
+      {
+        id: 'leftover',
+        label: '🍱 남는 반찬',
+        items: ['김치', '어묵볶음', '멸치볶음', '나물', '장조림', '진미채', '콩자반', '김자반', '단무지', '깻잎절임']
+      }
+    ];
+
+    const ALL_KNOWN_INGREDIENTS = Array.from(
+      new Set(INGREDIENT_CATEGORIES.flatMap(cat => cat.items))
+    );
+
+    // 세부 식재료·브랜드·마트 표기 -> 표준 식재료 자동 매핑
+    const SYNONYM_MAP = {
+      '고등어': '생선', '갈치': '생선', '삼치': '생선', '조기': '생선', '코다리': '생선', '동태': '생선', '명태': '생선', '꽁치': '생선', '임연수': '생선', '가자미': '생선', '생선살': '생선',
+      '삼겹살': '돼지고기', '목살': '돼지고기', '앞다리살': '돼지고기', '뒷다리살': '돼지고기', '항정살': '돼지고기', '돈까스': '돼지고기', '돼지불고기': '돼지고기',
+      '국거리': '소고기', '불고기': '소고기', '양지': '소고기', '우삼겹': '차돌박이', '샤브샤브': '소고기', '한우': '소고기', '등심': '소고기',
+      '닭다리': '닭고기', '닭봉': '닭고기', '닭날개': '닭고기', '닭볶음탕용': '닭고기', '순살닭': '닭고기', '닭안심': '닭가슴살',
+      '리챔': '스팸', '런천미트': '스팸', '통조림햄': '스팸', '햄': '스팸',
+      '비엔나': '소시지', '후랑크': '소시지', '줄줄이햄': '소시지',
+      '간고기': '다짐육', '민찌': '다짐육',
+      '참치': '참치캔', '동원참치': '참치캔', '고추참치': '참치캔',
+      '오뎅': '어묵', '사각어묵': '어묵', '봉어묵': '어묵',
+      '조개': '바지락', '모시조개': '바지락', '홍합': '바지락',
+      '새우살': '새우', '칵테일새우': '새우', '냉동새우': '새우',
+      '오징어채': '진미채', '진미채볶음': '진미채',
+      '달걀': '계란', '유정란': '계란', '구운란': '계란',
+      '파': '대파', '쪽파': '대파', '실파': '대파',
+      '호박': '애호박', '쥬키니': '애호박',
+      '팽이버섯': '버섯', '새송이버섯': '버섯', '표고버섯': '버섯', '느타리버섯': '버섯', '양송이버섯': '버섯',
+      '배추김치': '김치', '묵은지': '김치', '신김치': '김치', '총각김치': '김치', '깍두기': '김치',
+      '시금치나물': '나물', '콩나물무침': '나물', '고사리': '나물', '도라지': '나물', '취나물': '나물', '비빔나물': '나물',
+      '소면': '국수', '중면': '국수', '칼국수': '국수', '쌀국수': '국수',
+      '떡국떡': '떡', '떡볶이떡': '떡', '가래떡': '떡',
+      '냉동만두': '만두', '물만두': '만두', '군만두': '만두', '비비고': '만두',
+      '체다치즈': '치즈', '모짜렐라': '치즈', '피자치즈': '치즈', '슬라이스치즈': '치즈',
+      '햇반': '밥', '찬밥': '밥', '즉석밥': '밥', '공기밥': '밥',
+      '스파게티': '파스타면', '파스타': '파스타면', '펜네': '파스타면',
+      '방울토마토': '토마토', '완숙토마토': '토마토',
+      '고추': '청양고추', '풋고추': '청양고추', '아삭이고추': '청양고추',
+      '알배추': '배추', '알배기': '배추', '봄동': '배추',
+      '잡채당면': '당면', '납작당면': '당면', '중국당면': '당면',
+      '명란젓': '명란', '백명란': '명란',
+      '김가루': '김자반', '조미김': '김', '도시락김': '김', '김밥김': '김'
+    };
+
+    /* =========================================================================
+       3. 요리 필터 정의
+    ========================================================================= */
+    const RECIPE_FILTERS = [
+      { id: 'all', label: '전체' },
+      { id: 'soup', label: '🍲 국/찌개' },
+      { id: 'stirfry', label: '🥘 볶음/조림' },
+      { id: 'rice_noodle', label: '🍚 덮밥/면' },
+      { id: 'quick', label: '⚡ 15분 초간단' }
+    ];
+
+    /* =========================================================================
+       4. 내장 레시피 DB (총 62종: 한식·집밥·마트 장보기·냉파)
+    ========================================================================= */
+    const RECIPES = [
+      // --- 해산물·생선 & 무 조합 ---
+      {
+        id: 1,
+        name: '생선 무조림',
+        category: 'stirfry',
+        time: 25,
+        ingredients: ['생선', '무', '양파', '대파', '청양고추'],
+        steps: [
+          '냄비 바닥에 1cm 두께로 썬 무를 깔고 손질한 생선(고등어·갈치·삼치 등)을 올립니다.',
+          '고춧가루 2, 간장 3, 설탕 1, 다진마늘 1, 맛술 2, 물 1.5컵을 섞어 부어줍니다.',
+          '뚜껑을 덮고 중불에서 15분 끓인 뒤 양파·대파·청양고추를 넣고 국물을 끼얹으며 5분 더 졸입니다.'
+        ]
+      },
+      {
+        id: 2,
+        name: '시원한 동태·생선 무국',
+        category: 'soup',
+        time: 20,
+        ingredients: ['생선', '무', '두부', '대파', '청양고추'],
+        steps: [
+          '나박 썬 무와 물 4컵을 먼저 끓여 시원한 육수를 냅니다.',
+          '손질한 생선과 두부를 넣고 다진마늘 1, 국간장 1.5, 고춧가루 1.5(맑은국은 생략)를 넣습니다.',
+          '거품을 걷어내며 10분 더 끓이고 대파와 청양고추, 소금으로 간을 맞춥니다.'
+        ]
+      },
+      {
+        id: 3,
+        name: '바삭 생선구이 & 무생채 곁들임',
+        category: 'stirfry',
+        time: 15,
+        ingredients: ['생선', '무', '대파'],
+        steps: [
+          '생선 물기를 키친타월로 닦고 소금을 살짝 뿌려 팬이나 에어프라이어에 노릇하게 굽습니다.',
+          '채 썬 무에 고춧가루 1, 식초 1, 설탕 1, 소금 0.3을 버무려 초간단 무생채를 만듭니다.',
+          '구운 생선에 무생채를 곁들이면 느끼함 없이 밥 한 공기 뚝딱입니다.'
+        ]
+      },
+      {
+        id: 4,
+        name: '칼칼한 어묵 무탕',
+        category: 'soup',
+        time: 15,
+        ingredients: ['어묵', '무', '대파', '청양고추'],
+        steps: [
+          '나박 썬 무와 멸치/다시마(또는 코인육수)를 물 4컵에 넣고 7분간 끓입니다.',
+          '먹기 좋게 썬 어묵과 국간장 1.5, 맛술 1, 다진마늘 0.5를 넣습니다.',
+          '어묵이 통통하게 익으면 대파와 청양고추를 올려 마무리합니다.'
+        ]
+      },
+      {
+        id: 5,
+        name: '깊은 맛 소고기 무국',
+        category: 'soup',
+        time: 25,
+        ingredients: ['소고기', '무', '대파'],
+        steps: [
+          '참기름 1에 소고기와 나박 썬 무를 넣고 무가 살짝 투명해질 때까지 볶습니다.',
+          '물 5컵을 붓고 중불에서 15분간 푹 끓이며 거품을 걷어냅니다.',
+          '국간장 2, 다진마늘 1, 소금·후추로 간을 맞추고 대파를 듬뿍 넣습니다.'
+        ]
+      },
+      {
+        id: 6,
+        name: '매콤 오징어 무국',
+        category: 'soup',
+        time: 20,
+        ingredients: ['오징어', '무', '콩나물', '대파', '청양고추'],
+        steps: [
+          '참기름에 무와 오징어를 살짝 볶다가 고춧가루 1.5를 넣어 고추기름을 냅니다.',
+          '물 4컵과 콩나물을 넣고 뚜껑을 열어둔 채 8분간 끓입니다.',
+          '국간장 1.5, 다진마늘 1, 소금으로 간하고 대파·청양고추를 넣어 완성합니다.'
+        ]
+      },
+      {
+        id: 7,
+        name: '불향 오징어볶음',
+        category: 'stirfry',
+        time: 15,
+        ingredients: ['오징어', '양파', '당근', '양배추', '대파'],
+        steps: [
+          '고추장 1.5, 고춧가루 2, 간장 2, 설탕 1.5, 다진마늘 1로 양념장을 만듭니다.',
+          '센 불에 대파 기름을 내고 채소와 오징어를 넣어 빠르게 볶습니다.',
+          '양념장을 넣고 물기가 생기기 전에 센 불로 2분간 바짝 볶아 참기름으로 마무리합니다.'
+        ]
+      },
+      {
+        id: 8,
+        name: '버터 갈릭 새우볶음밥',
+        category: 'rice_noodle',
+        time: 12,
+        ingredients: ['새우', '밥', '계란', '대파', '양파'],
+        steps: [
+          '식용유(또는 버터)에 다진 대파와 양파, 새우를 넣고 노릇하게 볶습니다.',
+          '재료를 한쪽으로 밀고 계란을 스크램블한 뒤 밥과 굴소스 1을 넣어 섞습니다.',
+          '센 불에서 고슬고슬하게 볶아 후추를 톡톡 뿌려 완성합니다.'
+        ]
+      },
+      {
+        id: 9,
+        name: '시원한 바지락 칼국수·국수',
+        category: 'rice_noodle',
+        time: 15,
+        ingredients: ['바지락', '국수', '애호박', '대파', '청양고추'],
+        steps: [
+          '해감한 바지락과 채 썬 애호박을 물 4컵에 넣고 바지락 입이 벌어질 때까지 끓입니다.',
+          '국수(또는 칼국수면)를 넣고 국간장 1, 다진마늘 0.5, 소금으로 간을 맞춥니다.',
+          '면이 익으면 대파와 청양고추를 올려 시원하게 즐깁니다.'
+        ]
+      },
+      {
+        id: 10,
+        name: '명란 아보카도·계란 덮밥',
+        category: 'rice_noodle',
+        time: 10,
+        ingredients: ['명란', '밥', '계란', '김', '대파'],
+        steps: [
+          '명란은 껍질을 갈라 알만 긁어내고 참기름 0.5를 살짝 섞습니다.',
+          '따뜻한 밥 위에 반숙 계란후라이, 명란, 잘게 썬 대파와 김가루를 올립니다.',
+          '기호에 따라 마요네즈를 살짝 뿌려 쓱쓱 비벼 먹습니다.'
+        ]
+      },
+      {
+        id: 11,
+        name: '크리미 명란 오일 파스타',
+        category: 'rice_noodle',
+        time: 15,
+        ingredients: ['명란', '파스타면', '대파', '김', '청양고추'],
+        steps: [
+          '소금물에 파스타면을 8분간 삶고 면수 반 컵을 남겨둡니다.',
+          '올리브유에 다진마늘과 청양고추를 볶다가 삶은 면과 면수, 명란 알을 넣고 빠르게 버무립니다.',
+          '접시에 담고 김가루와 쪽파/대파를 올려 마무리합니다.'
+        ]
+      },
+      {
+        id: 12,
+        name: '소고기 미역국',
+        category: 'soup',
+        time: 25,
+        ingredients: ['소고기', '미역', '대파'],
+        steps: [
+          '불린 미역과 소고기를 참기름 1.5, 국간장 1에 넣고 달달 볶습니다.',
+          '물 5컵을 붓고 뽀얀 국물이 우러날 때까지 중불에서 15분 이상 끓입니다.',
+          '다진마늘 1과 국간장·소금으로 최종 간을 맞춥니다.'
+        ]
+      },
+      {
+        id: 13,
+        name: '바지락·참치 미역국',
+        category: 'soup',
+        time: 15,
+        ingredients: ['미역', '참치캔', '바지락'],
+        steps: [
+          '불린 미역을 참기름에 볶다가 기름을 뺀 참치(또는 해감한 바지락)를 넣고 함께 볶습니다.',
+          '물 4컵을 붓고 10분간 푹 끓여 깊은 맛을 냅니다.',
+          '국간장 1.5, 다진마늘 0.5, 소금으로 간을 맞추면 고기 없이도 진한 미역국이 됩니다.'
+        ]
+      },
+
+      // --- 돼지고기·소고기·닭고기 ---
+      {
+        id: 14,
+        name: '황금비율 제육볶음',
+        category: 'stirfry',
+        time: 15,
+        ingredients: ['돼지고기', '양파', '대파', '당근', '청양고추'],
+        steps: [
+          '고추장 1.5, 고춧가루 2, 간장 2, 설탕 1.5, 다진마늘 1, 맛술 1에 돼지고기를 10분 재웁니다.',
+          '달군 팬에 고기를 먼저 볶아 익힌 뒤 양파·당근·대파를 넣고 센 불에 볶습니다.',
+          '청양고추와 참기름, 통깨를 뿌려 불향 가득하게 마무리합니다.'
+        ]
+      },
+      {
+        id: 15,
+        name: '진한 돼지고기 김치찌개',
+        category: 'soup',
+        time: 20,
+        ingredients: ['돼지고기', '김치', '두부', '양파', '대파'],
+        steps: [
+          '돼지고기와 송송 썬 김치를 냄비에 넣고 고춧가루 1, 설탕 0.5와 함께 3분 볶습니다.',
+          '물(또는 쌀뜨물) 3.5컵과 김치국물 반 컵을 넣고 12분간 푹 끓입니다.',
+          '두부·양파·대파를 넣고 다진마늘 1, 국간장 1로 간을 맞춰 5분 더 끓입니다.'
+        ]
+      },
+      {
+        id: 16,
+        name: '대패삼겹 숙주볶음',
+        category: 'stirfry',
+        time: 10,
+        ingredients: ['대패삼겹살', '숙주', '대파', '청양고추'],
+        steps: [
+          '대패삼겹살을 팬에 노릇하게 굽고 기름을 살짝 닦아냅니다.',
+          '씻은 숙주와 대파, 청양고추를 올리고 굴소스 1.5, 간장 0.5, 다진마늘 0.5를 넣습니다.',
+          '숙주가 숨만 살짝 죽도록 센 불에서 1분간 빠르게 볶아 후추를 뿌립니다.'
+        ]
+      },
+      {
+        id: 17,
+        name: '대패삼겹 콩나물 불고기 (콩불)',
+        category: 'stirfry',
+        time: 15,
+        ingredients: ['대패삼겹살', '콩나물', '양파', '대파'],
+        steps: [
+          '넓은 팬에 콩나물을 듬뿍 깔고 그 위에 양파와 대패삼겹살을 올립니다.',
+          '고추장 2, 고춧가루 1, 간장 2, 설탕 1.5, 다진마늘 1 양념장을 얹어 중불로 익힙니다.',
+          '콩나물에서 물이 나오면 잘 뒤적이며 볶다가 대파와 참기름으로 마무리합니다.'
+        ]
+      },
+      {
+        id: 18,
+        name: '차돌박이 된장찌개',
+        category: 'soup',
+        time: 15,
+        ingredients: ['차돌박이', '두부', '애호박', '양파', '버섯', '대파'],
+        steps: [
+          '냄비에 차돌박이를 먼저 볶아 고소한 기름을 냅니다.',
+          '물 3컵과 된장 1.5, 고춧가루 0.5를 풀고 애호박·양파·버섯을 넣어 끓입니다.',
+          '두부와 대파, 다진마늘 0.5를 넣고 5분 더 끓여 구수하게 완성합니다.'
+        ]
+      },
+      {
+        id: 19,
+        name: '차돌박이 숙주 찜·볶음',
+        category: 'stirfry',
+        time: 12,
+        ingredients: ['차돌박이', '숙주', '부추', '버섯'],
+        steps: [
+          '팬에 숙주와 버섯을 깔고 차돌박이를 펼쳐 올린 뒤 맛술 2, 물 3스푼을 둘러 뚜껑을 덮습니다.',
+          '중불에서 4분 쪄낸 뒤 부추를 올리고 1분 더 뜸을 들입니다.',
+          '간장 2, 식초 1, 설탕 0.5, 와사비(또는 겨자) 소스에 찍어 먹습니다.'
+        ]
+      },
+      {
+        id: 20,
+        name: '단짠 소고기 덮밥 (규동)',
+        category: 'rice_noodle',
+        time: 12,
+        ingredients: ['소고기', '양파', '밥', '계란', '대파'],
+        steps: [
+          '물 반 컵, 간장 2.5, 설탕 1.5, 맛술 2를 팬에 끓이고 채 썬 양파를 익힙니다.',
+          '얇은 소고기(또는 차돌박이)를 넣어 익힌 뒤 밥 위에 넉넉히 올립니다.',
+          '계란 노른자(또는 반숙 계란)와 대파를 얹어 완성합니다.'
+        ]
+      },
+      {
+        id: 21,
+        name: '초간단 다짐육 마파두부 덮밥',
+        category: 'rice_noodle',
+        time: 15,
+        ingredients: ['다짐육', '두부', '대파', '양파', '밥'],
+        steps: [
+          '대파 기름에 다짐육과 다진 양파를 볶다가 두반장(또는 된장 0.5+고추장 1), 굴소스 1을 넣습니다.',
+          '물 1컵과 깍둑 썬 두부를 넣고 5분간 보글보글 끓입니다.',
+          '전분물(없으면 생략 가능)로 농도를 맞춘 뒤 따뜻한 밥 위에 부어 먹습니다.'
+        ]
+      },
+      {
+        id: 22,
+        name: '매콤 닭볶음탕',
+        category: 'soup',
+        time: 30,
+        ingredients: ['닭고기', '감자', '당근', '양파', '대파'],
+        steps: [
+          '손질한 닭고기를 끓는 물에 3분 데쳐 불순물을 제거합니다.',
+          '냄비에 닭, 감자, 당근, 물 2.5컵과 양념(고추장 2, 고춧가루 2, 간장 4, 설탕 2, 다진마늘 1)을 넣고 15분 끓입니다.',
+          '양파와 대파를 넣고 국물이 걸쭉해질 때까지 10분 더 졸여 완성합니다.'
+        ]
+      },
+      {
+        id: 23,
+        name: '간장 안동찜닭 스타일 닭조림',
+        category: 'stirfry',
+        time: 25,
+        ingredients: ['닭고기', '감자', '당근', '양파', '당면', '청양고추'],
+        steps: [
+          '데친 닭고기에 물 2컵, 간장 5, 설탕 2.5, 다진마늘 1, 후추, 청양고추를 넣고 끓입니다.',
+          '감자·당근·양파를 넣고 재료가 익을 때까지 15분간 졸입니다.',
+          '미리 불린 당면을 넣고 3분간 국물을 배게 한 뒤 참기름을 둘러 마무리합니다.'
+        ]
+      },
+      {
+        id: 24,
+        name: '다이어트 닭가슴살 양배추 볶음',
+        category: 'stirfry',
+        time: 10,
+        ingredients: ['닭가슴살', '양배추', '양파', '계란'],
+        steps: [
+          '채 썬 양배추와 양파, 한입 크기로 썬 닭가슴살을 팬에 함께 볶습니다.',
+          '굴소스 1, 후추, 다진마늘 0.5로 간을 맞추고 한쪽에 계란을 넣어 스크램블합니다.',
+          '스리라차나 참깨를 살짝 뿌리면 든든한 한 끼가 완성됩니다.'
+        ]
+      },
+
+      // --- 스팸·소시지·베이컨·참치캔 (자취 치트키) ---
+      {
+        id: 25,
+        name: '실패 없는 스팸 마요 덮밥',
+        category: 'rice_noodle',
+        time: 10,
+        ingredients: ['스팸', '계란', '양파', '밥', '김'],
+        steps: [
+          '깍둑 썬 스팸을 노릇하게 굽고, 채 썬 양파는 간장 1.5+설탕 1+물 2스푼에 달달 졸입니다.',
+          '계란 2개를 부드럽게 스크램블해 따뜻한 밥 위에 올립니다.',
+          '스팸과 양파를 얹고 마요네즈와 김가루를 뿌려 마무리합니다.'
+        ]
+      },
+      {
+        id: 26,
+        name: '스팸 김치볶음밥',
+        category: 'rice_noodle',
+        time: 10,
+        ingredients: ['스팸', '김치', '밥', '계란', '대파'],
+        steps: [
+          '대파 기름에 잘게 썬 스팸과 김치를 볶다가 설탕 0.5, 간장 1을 팬 가장자리에 태우듯 넣습니다.',
+          '밥을 넣고 뭉치지 않게 고루 볶은 뒤 참기름을 두릅니다.',
+          '반숙 계란후라이를 올리면 완벽한 한 그릇 완성!'
+        ]
+      },
+      {
+        id: 27,
+        name: '초간단 부대찌개',
+        category: 'soup',
+        time: 15,
+        ingredients: ['스팸', '소시지', '김치', '두부', '라면', '치즈', '대파'],
+        steps: [
+          '냄비에 스팸, 소시지, 김치, 두부, 대파를 보기 좋게 담습니다.',
+          '고춧가루 1.5, 고추장 0.5, 간장 1.5, 다진마늘 1, 사골육수(또는 물 3.5컵+라면스프 반)를 붓고 끓입니다.',
+          '라면사리와 슬라이스 치즈를 올려 4분 더 끓여 완성합니다.'
+        ]
+      },
+      {
+        id: 28,
+        name: '국민 반찬 소시지 야채볶음 (소야)',
+        category: 'stirfry',
+        time: 10,
+        ingredients: ['소시지', '양파', '당근', '버섯'],
+        steps: [
+          '칼집 낸 소시지와 썬 양파·당근·버섯을 식용유에 볶습니다.',
+          '케첩 3, 올리고당(또는 설탕) 1, 굴소스 0.5, 물 2스푼을 섞어 넣습니다.',
+          '양념이 윤기 나게 배어들 때까지 2분간 볶아 깨를 뿌립니다.'
+        ]
+      },
+      {
+        id: 29,
+        name: '고소한 베이컨 김치볶음밥',
+        category: 'rice_noodle',
+        time: 10,
+        ingredients: ['베이컨', '김치', '밥', '계란', '치즈'],
+        steps: [
+          '베이컨을 먼저 구워 기름을 낸 뒤 썬 김치와 설탕 0.5를 넣고 볶습니다.',
+          '밥과 간장 1을 넣어 볶다가 모짜렐라 치즈를 올려 뚜껑을 덮고 1분 녹입니다.',
+          '계란후라이를 곁들이면 고소함이 배가 됩니다.'
+        ]
+      },
+      {
+        id: 30,
+        name: '원팬 베이컨 크림·알리오 파스타',
+        category: 'rice_noodle',
+        time: 15,
+        ingredients: ['베이컨', '파스타면', '양파', '버섯', '치즈'],
+        steps: [
+          '베이컨, 양파, 버섯을 올리브유와 다진마늘에 노릇하게 볶습니다.',
+          '삶은 파스타면과 면수(크림 버전은 우유 1컵+치즈 1장)를 넣고 졸이듯 버무립니다.',
+          '소금과 후추로 간을 맞춰 간편하게 완성합니다.'
+        ]
+      },
+      {
+        id: 31,
+        name: '10분 참치 김치찌개',
+        category: 'soup',
+        time: 12,
+        ingredients: ['참치캔', '김치', '두부', '양파', '대파'],
+        steps: [
+          '참치캔 기름을 냄비에 두르고 신김치를 2분간 달달 볶습니다.',
+          '물 3컵, 참치 살코기, 고춧가루 1, 다진마늘 0.5를 넣고 8분간 끓입니다.',
+          '두부와 양파, 대파를 넣고 한소끔 더 끓여 마무리합니다.'
+        ]
+      },
+      {
+        id: 32,
+        name: '참치 마요 주먹밥·덮밥',
+        category: 'rice_noodle',
+        time: 8,
+        ingredients: ['참치캔', '밥', '김자반', '단무지', '계란'],
+        steps: [
+          '기름 뺀 참치에 마요네즈 2, 후추 약간을 섞고 다진 단무지를 넣습니다.',
+          '따뜻한 밥에 김자반과 참기름을 버무려 덮밥이나 동그란 주먹밥으로 만듭니다.',
+          '계란 스크램블을 곁들이면 한층 든든합니다.'
+        ]
+      },
+      {
+        id: 33,
+        name: '매콤 참치 쌈장 & 양배추쌈',
+        category: 'stirfry',
+        time: 10,
+        ingredients: ['참치캔', '양배추', '양파', '청양고추', '두부'],
+        steps: [
+          '양배추는 전자레인지에 물 2스푼과 함께 4분 돌려 부드럽게 찝니다.',
+          '팬에 다진 양파·청양고추·참치·으깬 두부와 쌈장 2, 고춧가루 0.5, 물 3스푼을 자작하게 볶습니다.',
+          '찐 양배추에 밥과 참치 쌈장을 올려 싸 먹으면 건강하고 맛있습니다.'
+        ]
+      },
+
+      // --- 두부·순두부·계란·감자·채소 집밥 ---
+      {
+        id: 34,
+        name: '밥도둑 매콤 두부조림',
+        category: 'stirfry',
+        time: 15,
+        ingredients: ['두부', '양파', '대파', '청양고추'],
+        steps: [
+          '두부를 도톰하게 썰어 키친타월로 물기를 닦고 팬에 앞뒤로 노릇하게 굽습니다.',
+          '간장 2.5, 고춧가루 1.5, 설탕 0.5, 다진마늘 0.5, 물 반 컵을 섞어 붓습니다.',
+          '양파와 대파, 청양고추를 올리고 국물이 자작해질 때까지 5분 졸입니다.'
+        ]
+      },
+      {
+        id: 35,
+        name: '얼큰 순두부찌개',
+        category: 'soup',
+        time: 15,
+        ingredients: ['순두부', '계란', '대파', '양파', '청양고추'],
+        steps: [
+          '식용유 2에 대파와 고춧가루 1.5를 약불로 볶아 고추기름을 냅니다.',
+          '물 1.5컵, 국간장 1.5, 다진마늘 0.5, 양파(돼지고기나 바지락이 있으면 추가)를 넣고 끓입니다.',
+          '순두부를 큼직하게 떼어 넣고 4분 끓인 뒤 계란을 톡 깨뜨려 마무리합니다.'
+        ]
+      },
+      {
+        id: 36,
+        name: '폭탄 계란찜 (뚝배기·전자레인지)',
+        category: 'soup',
+        time: 8,
+        ingredients: ['계란', '대파', '당근'],
+        steps: [
+          '계란 3개, 물 1/2컵, 새우젓(또는 소금 0.3), 다진 대파·당근을 잘 풀어줍니다.',
+          '뚝배기에 중불로 저어가며 80% 익으면 뚜껑을 덮고 약불에 3분 뜸을 들입니다(전자레인지는 랩 씌워 3~4분).',
+          '참기름 몇 방울을 떨어뜨려 고소하게 즐깁니다.'
+        ]
+      },
+      {
+        id: 37,
+        name: '토마토 달걀 볶음 (토달볶)',
+        category: 'stirfry',
+        time: 10,
+        ingredients: ['토마토', '계란', '대파'],
+        steps: [
+          '소금 간 한 계란 3개를 몽글몽글하게 80%만 익혀 접시에 덜어둡니다.',
+          '같은 팬에 대파와 큼직하게 썬 토마토를 볶다가 굴소스 0.5, 설탕 0.5(또는 케첩 1)를 넣습니다.',
+          '덜어둔 계란을 넣고 30초만 가볍게 섞어 완성합니다.'
+        ]
+      },
+      {
+        id: 38,
+        name: '간장 계란 밥 (업그레이드 버전)',
+        category: 'rice_noodle',
+        time: 5,
+        ingredients: ['계란', '밥', '김', '대파'],
+        steps: [
+          '팬에 대파를 살짝 볶아 파기름을 낸 뒤 반숙 계란후라이를 굽습니다.',
+          '따뜻한 밥에 진간장 1, 참기름 1(또는 버터), 계란, 부순 김을 올립니다.',
+          '노른자를 터뜨려 고소하게 비벼 먹습니다.'
+        ]
+      },
+      {
+        id: 39,
+        name: '포슬포슬 감자조림',
+        category: 'stirfry',
+        time: 15,
+        ingredients: ['감자', '양파', '당근', '대파'],
+        steps: [
+          '깍둑 썬 감자를 찬물에 헹궈 전분기를 빼고 식용유에 2분 볶습니다.',
+          '물 1컵, 간장 3, 설탕 1.5, 올리고당 1을 넣고 중불에서 감자가 익을 때까지 졸입니다.',
+          '양파·당근·대파를 넣고 국물이 윤기 나게 남을 때 참기름과 깨를 뿌립니다.'
+        ]
+      },
+      {
+        id: 40,
+        name: '바삭 감자채전',
+        category: 'stirfry',
+        time: 12,
+        ingredients: ['감자', '치즈', '베이컨'],
+        steps: [
+          '감자를 얇게 채 썰어 물에 헹구지 말고 소금 0.3, 후추, 부침가루(또는 전분) 1스푼을 버무립니다.',
+          '기름 넉넉히 두른 팬에 얇게 펼쳐 앞뒤로 바삭하게 굽습니다.',
+          '취향에 따라 베이컨이나 치즈를 올려 녹이면 완벽한 간식·안주 완성!'
+        ]
+      },
+      {
+        id: 41,
+        name: '고소한 애호박 새우젓 볶음',
+        category: 'stirfry',
+        time: 10,
+        ingredients: ['애호박', '양파', '당근', '대파'],
+        steps: [
+          '반달 썬 애호박과 양파, 당근을 식용유에 넣고 중불로 볶습니다.',
+          '새우젓 0.5(또는 소금), 다진마늘 0.5, 물 2스푼을 넣어 타지 않게 익힙니다.',
+          '애호박이 투명해지면 대파와 참기름, 통깨를 뿌려 마무리합니다.'
+        ]
+      },
+      {
+        id: 42,
+        name: '시원한 콩나물국',
+        category: 'soup',
+        time: 12,
+        ingredients: ['콩나물', '대파', '청양고추', '멸치'],
+        steps: [
+          '멸치 육수(또는 물 4컵+코인육수)가 끓으면 씻은 콩나물을 넣습니다.',
+          '뚜껑을 연 상태로 5분간 끓이며 국간장 1, 다진마늘 0.5, 소금으로 간을 맞춥니다.',
+          '어슷 썬 대파와 청양고추를 넣어 시원하게 완성합니다.'
+        ]
+      },
+      {
+        id: 43,
+        name: '구수한 배추 된장국',
+        category: 'soup',
+        time: 15,
+        ingredients: ['배추', '두부', '대파', '멸치'],
+        steps: [
+          '멸치 육수 4컵에 된장 1.5, 다진마늘 0.5를 풀고 한입 크기로 썬 배추를 넣습니다.',
+          '배추가 부드러워질 때까지 중불에서 10분간 끓입니다.',
+          '두부와 대파를 넣고 2분 더 끓이면 속 편한 집밥 국 완성!'
+        ]
+      },
+      {
+        id: 44,
+        name: '양배추 계란 토스트·부침개',
+        category: 'stirfry',
+        time: 10,
+        ingredients: ['양배추', '계란', '식빵', '치즈', '스팸'],
+        steps: [
+          '채 썬 양배추에 계란 2개, 소금·후추를 섞어 팬에 네모나게 부칩니다.',
+          '버터에 구운 식빵 위에 양배추 계란부침, 치즈, 구운 스팸(선택)을 올립니다.',
+          '설탕 살짝과 케첩을 뿌려 길거리 토스트 스타일로 즐깁니다.'
+        ]
+      },
+      {
+        id: 45,
+        name: '촉촉한 가지 덮밥',
+        category: 'rice_noodle',
+        time: 12,
+        ingredients: ['가지', '다짐육', '양파', '대파', '밥'],
+        steps: [
+          '어슷 썬 가지를 기름 두른 팬에 노릇하게 구워 수분을 날립니다.',
+          '다짐육(없으면 생략)과 양파, 대파를 함께 볶다가 굴소스 1, 간장 1.5, 설탕 0.5, 물 3스푼을 넣습니다.',
+          '양념이 배어들면 따뜻한 밥 위에 듬뿍 올려 비벼 먹습니다.'
+        ]
+      },
+      {
+        id: 46,
+        name: '버섯 들깨·간장 볶음',
+        category: 'stirfry',
+        time: 10,
+        ingredients: ['버섯', '양파', '당근', '대파'],
+        steps: [
+          '손질한 버섯과 채 썬 양파, 당근을 식용유에 센 불로 빠르게 볶습니다.',
+          '굴소스 1(또는 간장 1), 다진마늘 0.5, 후추로 간을 맞춥니다.',
+          '참기름과 통깨를 뿌려 쫄깃한 밑반찬으로 완성합니다.'
+        ]
+      },
+      {
+        id: 47,
+        name: '바삭 부추전',
+        category: 'stirfry',
+        time: 12,
+        ingredients: ['부추', '오징어', '양파', '청양고추'],
+        steps: [
+          '부추, 양파, 청양고추(오징어·새우 추가 추천)에 부침가루와 찬물을 1:1 비율로 묽게 반죽합니다.',
+          '기름을 넉넉히 두른 팬에 얇게 펼쳐 중강불로 앞뒤를 바삭하게 굽습니다.',
+          '간장 2, 식초 1, 고춧가루 약간을 섞은 초간장에 찍어 먹습니다.'
+        ]
+      },
+      {
+        id: 48,
+        name: '시금치 된장국',
+        category: 'soup',
+        time: 12,
+        ingredients: ['시금치', '두부', '대파', '멸치'],
+        steps: [
+          '멸치 육수 4컵에 된장 1.5를 풀고 팔팔 끓입니다.',
+          '깨끗이 씻은 시금치와 썬 두부를 넣고 3~4분만 짧게 끓입니다.',
+          '다진마늘 0.5와 대파를 넣어 시금치의 향긋함을 살려 완성합니다.'
+        ]
+      },
+      {
+        id: 49,
+        name: '상큼 아삭 오이 비빔국수',
+        category: 'rice_noodle',
+        time: 12,
+        ingredients: ['국수', '오이', '김치', '계란', '김'],
+        steps: [
+          '소면을 삶아 찬물에 비벼 헹군 뒤 물기를 꽉 짭니다.',
+          '고추장 1.5, 고춧가루 0.5, 식초 1.5, 설탕 1.5, 간장 1, 참기름 1에 면과 송송 썬 김치를 비빕니다.',
+          '채 썬 오이와 삶은 계란, 김가루를 올려 상큼하게 즐깁니다.'
+        ]
+      },
+
+      // --- 면·떡·만두·카레 ---
+      {
+        id: 50,
+        name: '집밥 카레라이스',
+        category: 'rice_noodle',
+        time: 20,
+        ingredients: ['카레가루', '돼지고기', '감자', '당근', '양파', '밥'],
+        steps: [
+          '깍둑 썬 돼지고기, 양파, 감자, 당근을 식용유에 5분간 달달 볶습니다.',
+          '재료가 잠길 정도로 물을 붓고 감자가 익을 때까지 10분 끓입니다.',
+          '약불로 줄이고 카레가루를 풀어 걸쭉해질 때까지 저어가며 3분 더 끓여 밥에 얹습니다.'
+        ]
+      },
+      {
+        id: 51,
+        name: '추억의 학교 앞 떡볶이',
+        category: 'stirfry',
+        time: 15,
+        ingredients: ['떡', '어묵', '대파', '양배추', '계란'],
+        steps: [
+          '물 2컵에 고추장 2, 고춧가루 1, 설탕 2, 간장 1을 풀어 끓입니다.',
+          '불린 떡, 어묵, 양배추를 넣고 중불에서 국물이 걸쭉해질 때까지 8분 조립니다.',
+          '대파와 삶은 계란을 올려 마무리합니다.'
+        ]
+      },
+      {
+        id: 52,
+        name: '떡만둣국',
+        category: 'soup',
+        time: 15,
+        ingredients: ['떡', '만두', '계란', '대파', '김'],
+        steps: [
+          '육수(또는 물 4컵+사골곰탕/멸치육수)가 끓으면 불린 떡국떡과 냉동만두를 넣습니다.',
+          '국간장 1.5, 다진마늘 0.5, 소금으로 간하고 떡과 만두가 떠오를 때까지 끓입니다.',
+          '계란물을 풀고 대파와 김가루, 후추를 올려 완성합니다.'
+        ]
+      },
+      {
+        id: 53,
+        name: '초간단 볶음우동',
+        category: 'rice_noodle',
+        time: 12,
+        ingredients: ['우동면', '양배추', '양파', '대패삼겹살', '대파'],
+        steps: [
+          '우동면은 끓는 물에 1분만 살짝 풀어 체에 밭쳐둡니다.',
+          '대패삼겹살(또는 어묵·새우)과 양배추, 양파를 볶다가 우동면을 넣습니다.',
+          '굴소스 1.5, 간장 1, 올리고당 0.5, 후추를 넣고 센 불에 2분 볶아 마무리합니다.'
+        ]
+      },
+      {
+        id: 54,
+        name: '해장 끝판왕 콩나물 김치 라면',
+        category: 'rice_noodle',
+        time: 8,
+        ingredients: ['라면', '콩나물', '김치', '계란', '대파'],
+        steps: [
+          '물 550ml에 콩나물 한 줌과 썬 김치를 넣고 처음부터 함께 끓입니다.',
+          '물이 끓으면 라면과 스프를 넣고 3분간 끓입니다.',
+          '계란과 대파를 넣고 1분 더 끓이면 해장용 라면 완성!'
+        ]
+      },
+      {
+        id: 55,
+        name: '바삭 만두 강정·깐풍만두',
+        category: 'stirfry',
+        time: 12,
+        ingredients: ['만두', '대파', '청양고추'],
+        steps: [
+          '냉동만두를 기름에 바삭하게 굽거나 에어프라이어에 돌립니다.',
+          '팬에 케첩 2, 고추장 0.5, 간장 1, 올리고당 2, 다진마늘 0.5, 물 2스푼을 바글바글 끓입니다.',
+          '구운 만두와 다진 대파·청양고추를 넣고 양념을 빠르게 버무려 완성합니다.'
+        ]
+      },
+      {
+        id: 56,
+        name: '원팬 잡채밥 (초간단 당면볶음)',
+        category: 'rice_noodle',
+        time: 18,
+        ingredients: ['당면', '돼지고기', '양파', '당근', '부추', '버섯', '밥'],
+        steps: [
+          '당면은 미리 미지근한 물에 30분 불리거나 6분 삶아둡니다.',
+          '돼지고기와 채 썬 양파·당근·버섯을 볶다가 간장 3, 설탕 1.5, 굴소스 0.5를 넣습니다.',
+          '불린 당면과 부추, 참기름을 넣고 2분간 볶아 밥 옆에 듬뿍 올려 먹습니다.'
+        ]
+      },
+
+      // --- 남는 반찬 활용 (냉파 특화!) ---
+      {
+        id: 57,
+        name: '냉털 끝판왕 남는 반찬 비빔밥',
+        category: 'rice_noodle',
+        time: 7,
+        ingredients: ['나물', '밥', '계란', '김치', '김자반'],
+        steps: [
+          '냉장고에 남은 각종 나물과 잘게 썬 김치를 큰 그릇에 따뜻한 밥과 함께 담습니다.',
+          '반숙 계란후라이와 김자반을 올립니다.',
+          '고추장 1, 참기름 1, 통깨를 넣고 쓱쓱 비비면 최고의 한 끼 완성!'
+        ]
+      },
+      {
+        id: 58,
+        name: '남은 어묵볶음·멸치볶음 김밥/주먹밥',
+        category: 'rice_noodle',
+        time: 10,
+        ingredients: ['어묵볶음', '멸치볶음', '밥', '김', '단무지'],
+        steps: [
+          '남은 어묵볶음과 멸치볶음, 단무지를 잘게 다져둡니다.',
+          '따뜻한 밥에 참기름·소금 간을 하고 다진 반찬을 섞어 주먹밥을 빚거나 김에 말아줍니다.',
+          '마요네즈나 청양고추를 살짝 더하면 느끼함 없이 감칠맛이 폭발합니다.'
+        ]
+      },
+      {
+        id: 59,
+        name: '장조림 버터 계란 비빔밥',
+        category: 'rice_noodle',
+        time: 5,
+        ingredients: ['장조림', '밥', '계란', '김자반', '대파'],
+        steps: [
+          '따뜻한 밥에 버터 한 조각(또는 참기름)을 올려 녹입니다.',
+          '남은 장조림 고기를 찢어 올리고 장조림 간장 국물을 1.5스푼 둘러줍니다.',
+          '반숙 계란후라이와 김자반, 송송 썬 대파를 올려 비벼 먹습니다.'
+        ]
+      },
+      {
+        id: 60,
+        name: '진미채·깻잎 매콤 볶음밥',
+        category: 'rice_noodle',
+        time: 8,
+        ingredients: ['진미채', '깻잎절임', '밥', '계란', '대파'],
+        steps: [
+          '남은 진미채와 깻잎절임을 가위로 먹기 좋게 송송 자릅니다.',
+          '대파 기름에 밥과 자른 반찬을 넣고 간장 0.5(또는 굴소스)로 간을 맞춰 볶습니다.',
+          '계란후라이를 올리면 쫄깃하고 향긋한 별미 볶음밥 완성!'
+        ]
+      },
+      {
+        id: 61,
+        name: '남은 어묵볶음 활용 어묵 김치 우동·국수',
+        category: 'rice_noodle',
+        time: 10,
+        ingredients: ['어묵볶음', '김치', '우동면', '대파'],
+        steps: [
+          '물 3컵에 멸치육수(또는 가쓰오 장국/국간장 1.5)를 넣고 남은 어묵볶음과 김치를 넣어 끓입니다.',
+          '우동면(또는 국수)을 넣고 3분간 끓여 양념 맛이 국물에 우러나게 합니다.',
+          '대파와 후추를 올려 뜨끈하게 마무리합니다.'
+        ]
+      },
+      {
+        id: 62,
+        name: '남은 반찬 몽땅 누룽지·김치전',
+        category: 'stirfry',
+        time: 12,
+        ingredients: ['김치', '콩자반', '어묵볶음', '계란', '대파'],
+        steps: [
+          '남은 김치와 어묵볶음(또는 나물)을 잘게 썰고 부침가루 4스푼, 물 반 컵, 계란 1개를 섞습니다.',
+          '기름 두른 팬에 얇게 펼쳐 앞뒤로 노릇바삭하게 굽습니다.',
+          '간단한 반찬이나 막걸리 안주로도 훌륭하게 재탄생합니다.'
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       5. 상태 관리 & localStorage 연동
+    ========================================================================= */
+    const STORAGE_KEYS = {
+      CART: 'naengteol_mart_cart_v1',
+      SELECTED: 'naengteol_mart_selected_v1'
+    };
+
+    const state = {
+      activeCategory: 'meat',
+      activeFilter: 'all',
+      searchQuery: '',
+      selectedIngredients: [],
+      cart: [] // [{ name: string, checked: boolean }]
+    };
+
+    function loadStorage() {
+      try {
+        const savedCart = localStorage.getItem(STORAGE_KEYS.CART);
+        if (savedCart) {
+          const parsed = JSON.parse(savedCart);
+          if (Array.isArray(parsed)) state.cart = parsed;
+        }
+        const savedSelected = localStorage.getItem(STORAGE_KEYS.SELECTED);
+        if (savedSelected) {
+          const parsedSel = JSON.parse(savedSelected);
+          if (Array.isArray(parsedSel)) state.selectedIngredients = parsedSel;
+        }
+      } catch (e) {
+        console.warn('localStorage load failed:', e);
+      }
+    }
+
+    function saveCart() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(state.cart));
+      } catch (e) {
+        console.warn('localStorage save cart failed:', e);
+      }
+    }
+
+    function saveSelected() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SELECTED, JSON.stringify(state.selectedIngredients));
+      } catch (e) {
+        console.warn('localStorage save selected failed:', e);
+      }
+    }
+
+    /* =========================================================================
+       6. DOM 요소 참조
+    ========================================================================= */
+    const els = {
+      homeResetBtn: document.getElementById('homeResetBtn'),
+      clearSelectedBtn: document.getElementById('clearSelectedBtn'),
+      openCartHeaderBtn: document.getElementById('openCartHeaderBtn'),
+      headerCartBadge: document.getElementById('headerCartBadge'),
+
+      searchForm: document.getElementById('searchForm'),
+      ingredientSearch: document.getElementById('ingredientSearch'),
+      clearSearchBtn: document.getElementById('clearSearchBtn'),
+      searchSuggestionBox: document.getElementById('searchSuggestionBox'),
+      synonymHintText: document.getElementById('synonymHintText'),
+      searchSuggestionList: document.getElementById('searchSuggestionList'),
+
+      selectedArea: document.getElementById('selectedArea'),
+      selectedCount: document.getElementById('selectedCount'),
+      selectedChips: document.getElementById('selectedChips'),
+
+      categoryTabs: document.getElementById('categoryTabs'),
+      ingredientChips: document.getElementById('ingredientChips'),
+
+      resultCountBadge: document.getElementById('resultCountBadge'),
+      resultSubtext: document.getElementById('resultSubtext'),
+      recipeFilterTabs: document.getElementById('recipeFilterTabs'),
+      recipeList: document.getElementById('recipeList'),
+
+      floatingCartBar: document.getElementById('floatingCartBar'),
+      openCartFloatingBtn: document.getElementById('openCartFloatingBtn'),
+      floatingCartCount: document.getElementById('floatingCartCount'),
+      floatingCartPreview: document.getElementById('floatingCartPreview'),
+
+      cartModal: document.getElementById('cartModal'),
+      closeCartModalBtn: document.getElementById('closeCartModalBtn'),
+      cartAddForm: document.getElementById('cartAddForm'),
+      cartManualInput: document.getElementById('cartManualInput'),
+      cartItemList: document.getElementById('cartItemList'),
+      copyCartBtn: document.getElementById('copyCartBtn'),
+      clearCheckedCartBtn: document.getElementById('clearCheckedCartBtn'),
+      clearAllCartBtn: document.getElementById('clearAllCartBtn'),
+
+      toast: document.getElementById('toast')
+    };
+
+    /* =========================================================================
+       7. 유틸리티 함수 (토스트, 클립보드, 유의어 매핑, 이스케이프)
+    ========================================================================= */
+    let toastTimer = null;
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.remove('hidden', 'toast-animate');
+      void els.toast.offsetWidth;
+      els.toast.classList.add('toast-animate');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toast.classList.add('hidden');
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function copyText(text, successMsg) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        showToast(successMsg);
+      } catch (e) {
+        showToast('복사에 실패했어요. 다시 시도해 주세요.');
+      }
+    }
+
+    // 입력값을 표준 식재료로 변환 (유의어 매핑 지원)
+    function resolveIngredientName(rawInput) {
+      const cleaned = rawInput.trim();
+      if (!cleaned) return { resolved: '', mappedFrom: null };
+
+      // 1) 정확히 유의어 사전에 있는 경우
+      if (SYNONYM_MAP[cleaned]) {
+        return { resolved: SYNONYM_MAP[cleaned], mappedFrom: cleaned };
+      }
+
+      // 2) 정확히 표준 재료 목록에 있는 경우
+      if (ALL_KNOWN_INGREDIENTS.includes(cleaned)) {
+        return { resolved: cleaned, mappedFrom: null };
+      }
+
+      // 3) 부분 일치 유의어 체크 (예: '자반고등어' -> '고등어' -> '생선')
+      for (const [syn, target] of Object.entries(SYNONYM_MAP)) {
+        if (cleaned.includes(syn) || syn.includes(cleaned)) {
+          if (cleaned.length >= 2) {
+            return { resolved: target, mappedFrom: cleaned };
+          }
+        }
+      }
+
+      // 4) 목록에 없는 커스텀 재료 그대로 추가
+      return { resolved: cleaned, mappedFrom: null };
+    }
+
+    /* =========================================================================
+       8. 핵심 액션 함수
+    ========================================================================= */
+    function toggleIngredient(name, source = 'chip') {
+      const idx = state.selectedIngredients.indexOf(name);
+      if (idx > -1) {
+        state.selectedIngredients.splice(idx, 1);
+        Analytics.track('remove_ingredient', { ingredient: name, source });
+      } else {
+        state.selectedIngredients.push(name);
+        Analytics.track('select_ingredient', { ingredient: name, source });
+      }
+      saveSelected();
+      renderAll();
+    }
+
+    function addIngredientFromInput(rawText) {
+      const text = rawText.trim();
+      if (!text) return;
+
+      const { resolved, mappedFrom } = resolveIngredientName(text);
+      if (!resolved) return;
+
+      if (!state.selectedIngredients.includes(resolved)) {
+        state.selectedIngredients.push(resolved);
+        saveSelected();
+        Analytics.track('search_add_ingredient', {
+          raw_input: text,
+          resolved_ingredient: resolved,
+          is_synonym: Boolean(mappedFrom)
+        });
+        if (mappedFrom && mappedFrom !== resolved) {
+          showToast(`'${mappedFrom}' → '${resolved}' 재료로 연결해 추가했어요!`);
+        } else {
+          showToast(`'${resolved}' 재료를 추가했어요!`);
+        }
+      } else {
+        showToast(`'${resolved}'은(는) 이미 선택되어 있어요.`);
+      }
+
+      state.searchQuery = '';
+      els.ingredientSearch.value = '';
+      renderSearchSuggestions();
+      renderAll();
+    }
+
+    // 제목 클릭 시 메인화면 복귀 (모든 선택·검색·필터·모달 초기화 + 최상단 스크롤)
+    function resetToHome() {
+      state.activeCategory = 'meat';
+      state.activeFilter = 'all';
+      state.searchQuery = '';
+      state.selectedIngredients = [];
+      els.ingredientSearch.value = '';
+      saveSelected();
+      closeCartModal();
+      renderSearchSuggestions();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('메인 화면으로 돌아왔어요! 🍳');
+      Analytics.track('reset_to_home');
+    }
+
+    function addToCart(itemName, source = 'recipe_missing') {
+      const cleaned = itemName.trim();
+      if (!cleaned) return;
+      const exists = state.cart.some(item => item.name === cleaned);
+      if (exists) {
+        showToast(`'${cleaned}'은(는) 이미 장바구니에 있어요.`);
+        return;
+      }
+      state.cart.unshift({ name: cleaned, checked: false });
+      saveCart();
+      renderCartUI();
+      showToast(`🛒 '${cleaned}' 장바구니 메모에 추가!`);
+      Analytics.track('add_to_cart', { item_name: cleaned, source });
+    }
+
+    function toggleCartItem(index) {
+      if (!state.cart[index]) return;
+      state.cart[index].checked = !state.cart[index].checked;
+      saveCart();
+      renderCartUI();
+    }
+
+    function removeCartItem(index) {
+      if (!state.cart[index]) return;
+      const removed = state.cart.splice(index, 1)[0];
+      saveCart();
+      renderCartUI();
+      Analytics.track('remove_from_cart', { item_name: removed.name });
+    }
+
+    function openCartModal() {
+      els.cartModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      renderCartUI();
+      Analytics.track('open_cart_modal', { cart_count: state.cart.length });
+    }
+
+    function closeCartModal() {
+      els.cartModal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    /* =========================================================================
+       9. 레시피 매칭 & 정렬 로직
+    ========================================================================= */
+    function getMatchedRecipes() {
+      const selected = state.selectedIngredients;
+
+      // 1) 필터 적용
+      let filtered = RECIPES.filter(r => {
+        if (state.activeFilter === 'all') return true;
+        if (state.activeFilter === 'quick') return r.time <= 15;
+        return r.category === state.activeFilter;
+      });
+
+      // 2) 재료 매칭 점수 계산
+      const scored = filtered.map(recipe => {
+        const matched = [];
+        const missing = [];
+
+        recipe.ingredients.forEach(ing => {
+          const isMatch = selected.some(sel => sel === ing || ing.includes(sel) || sel.includes(ing));
+          if (isMatch) matched.push(ing);
+          else missing.push(ing);
+        });
+
+        // 선택된 커스텀 재료가 레시피 이름에 직접 포함된 경우 보너스 매칭
+        const extraNameMatches = selected.filter(
+          sel => !matched.includes(sel) && recipe.name.includes(sel)
+        );
+
+        const matchCount = matched.length + extraNameMatches.length;
+        const matchPercent = Math.round((matched.length / recipe.ingredients.length) * 100);
+
+        return {
+          ...recipe,
+          matched,
+          missing,
+          matchCount,
+          matchPercent
+        };
+      });
+
+      // 3) 선택된 재료가 있을 때는 매칭된 레시피만 우선 노출 및 정렬
+      if (selected.length > 0) {
+        return scored
+          .filter(r => r.matchCount > 0)
+          .sort((a, b) => {
+            if (b.matchPercent !== a.matchPercent) return b.matchPercent - a.matchPercent;
+            if (b.matchCount !== a.matchCount) return b.matchCount - a.matchCount;
+            return a.time - b.time;
+          });
+      }
+
+      // 선택된 재료가 없으면 기본 순서(인기순)
+      return scored;
+    }
+
+    /* =========================================================================
+       10. 렌더링 함수들
+    ========================================================================= */
+    function renderSearchSuggestions() {
+      const q = state.searchQuery.trim();
+      els.clearSearchBtn.classList.toggle('hidden', q.length === 0);
+
+      if (!q) {
+        els.searchSuggestionBox.classList.add('hidden');
+        return;
+      }
+
+      // 유의어 매칭 확인
+      const synonymMatches = [];
+      for (const [syn, target] of Object.entries(SYNONYM_MAP)) {
+        if (syn.includes(q) || q.includes(syn)) {
+          synonymMatches.push({ syn, target });
+        }
+      }
+
+      // 표준 재료 매칭
+      const directMatches = ALL_KNOWN_INGREDIENTS.filter(ing => ing.includes(q));
+      const uniqueTargets = Array.from(
+        new Set([...synonymMatches.map(m => m.target), ...directMatches])
+      ).slice(0, 8);
+
+      els.searchSuggestionBox.classList.remove('hidden');
+
+      if (synonymMatches.length > 0) {
+        const first = synonymMatches[0];
+        els.synonymHintText.textContent = `💡 '${first.syn}' 검색 → '${first.target}' 레시피로 자동 연결됩니다.`;
+        els.synonymHintText.classList.remove('hidden');
+      } else {
+        els.synonymHintText.classList.add('hidden');
+      }
+
+      let html = uniqueTargets.map(ing => {
+        const isSelected = state.selectedIngredients.includes(ing);
+        return `
+          <button
+            type="button"
+            data-suggest-ing="${escapeHtml(ing)}"
+            class="px-2.5 py-1 rounded-full text-xs font-semibold transition-all ${
+              isSelected
+                ? 'bg-brand-500 text-white'
+                : 'bg-white text-stone-700 border border-orange-200 hover:border-brand-500 hover:text-brand-600'
+            }"
+          >
+            ${isSelected ? '✓ ' : '+ '}${escapeHtml(ing)}
+          </button>
+        `;
+      }).join('');
+
+      // 목록에 없는 재료 직접 추가 버튼
+      if (!uniqueTargets.includes(q)) {
+        html += `
+          <button
+            type="button"
+            data-suggest-custom="${escapeHtml(q)}"
+            class="px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-800 text-white hover:bg-stone-900 transition-all"
+          >
+            + '${escapeHtml(q)}' 직접 추가
+          </button>
+        `;
+      }
+
+      els.searchSuggestionList.innerHTML = html;
+    }
+
+    function renderSelectedArea() {
+      const count = state.selectedIngredients.length;
+      els.selectedArea.classList.toggle('hidden', count === 0);
+      els.clearSelectedBtn.classList.toggle('hidden', count === 0);
+      els.selectedCount.textContent = count;
+
+      els.selectedChips.innerHTML = state.selectedIngredients.map(ing => `
+        <button
+          type="button"
+          data-remove-ing="${escapeHtml(ing)}"
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-brand-500 text-white hover:bg-brand-600 active:scale-95 transition-all shadow-sm"
+        >
+          <span>${escapeHtml(ing)}</span>
+          <span class="text-orange-200 text-[10px]">✕</span>
+        </button>
+      `).join('');
+    }
+
+    function renderCategoriesAndIngredients() {
+      // 카테고리 탭
+      els.categoryTabs.innerHTML = INGREDIENT_CATEGORIES.map(cat => {
+        const active = cat.id === state.activeCategory;
+        return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${active}"
+            data-cat-id="${cat.id}"
+            class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              active
+                ? 'bg-stone-900 text-white shadow-sm'
+                : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+            }"
+          >
+            ${cat.label}
+          </button>
+        `;
+      }).join('');
+
+      // 해당 카테고리 식재료 칩
+      const currentCat = INGREDIENT_CATEGORIES.find(c => c.id === state.activeCategory) || INGREDIENT_CATEGORIES[0];
+      els.ingredientChips.innerHTML = currentCat.items.map(ing => {
+        const isSelected = state.selectedIngredients.includes(ing);
+        return `
+          <button
+            type="button"
+            data-toggle-ing="${escapeHtml(ing)}"
+            class="px-3 py-1.5 rounded-full text-xs font-semibold border transition-all active:scale-95 ${
+              isSelected
+                ? 'bg-brand-50 border-brand-500 text-brand-700 ring-1 ring-brand-500'
+                : 'bg-white border-stone-200 text-stone-700 hover:border-stone-400'
+            }"
+          >
+            ${isSelected ? '✓ ' : ''}${escapeHtml(ing)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderRecipeFilters() {
+      els.recipeFilterTabs.innerHTML = RECIPE_FILTERS.map(f => {
+        const active = f.id === state.activeFilter;
+        return `
+          <button
+            type="button"
+            data-filter-id="${f.id}"
+            class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all ${
+              active
+                ? 'bg-brand-500 border-brand-500 text-white shadow-sm'
+                : 'bg-white border-stone-200 text-stone-600 hover:bg-stone-100'
+            }"
+          >
+            ${f.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderRecipes() {
+      const recipes = getMatchedRecipes();
+      const hasSelected = state.selectedIngredients.length > 0;
+
+      els.resultCountBadge.textContent = recipes.length;
+      if (hasSelected) {
+        els.resultSubtext.textContent = `'${state.selectedIngredients.join(', ')}' 조합으로 만들 수 있는 요리를 일치율 순으로 보여드려요.`;
+      } else {
+        els.resultSubtext.textContent = `총 ${recipes.length}종의 집밥·냉파 레시피가 준비되어 있어요. 재료를 골라보세요!`;
+      }
+
+      let html = recipes.map(recipe => {
+        const ytQuery = encodeURIComponent(`${recipe.name} 초간단 레시피`);
+        const ytUrl = `https://www.youtube.com/results?search_query=${ytQuery}`;
+        const categoryLabel = {
+          soup: '국/찌개',
+          stirfry: '볶음/조림',
+          rice_noodle: '덮밥/면'
+        }[recipe.category] || '집밥';
+
+        // 일치율 배지 스타일
+        let matchBadgeHtml = '';
+        if (hasSelected) {
+          const isPerfect = recipe.matchPercent === 100;
+          const badgeClass = isPerfect
+            ? 'bg-emerald-100 text-emerald-700 border border-emerald-200'
+            : recipe.matchPercent >= 50
+            ? 'bg-orange-100 text-brand-700 border border-orange-200'
+            : 'bg-stone-100 text-stone-600 border border-stone-200';
+          matchBadgeHtml = `
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${badgeClass}">
+              ${isPerfect ? '🎯 재료 100% 일치!' : `일치율 ${recipe.matchPercent}% (${recipe.matched.length}/${recipe.ingredients.length})`}
+            </span>
+          `;
+        }
+
+        // 재료 배지 (보유: 초록 / 부족: 회색 + 클릭 시 장바구니 추가)
+        const ingredientBadges = recipe.ingredients.map(ing => {
+          const isOwned = recipe.matched.includes(ing);
+          if (isOwned) {
+            return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ ${escapeHtml(ing)}</span>`;
+          }
+          const inCart = state.cart.some(c => c.name === ing);
+          return `
+            <button
+              type="button"
+              data-add-cart="${escapeHtml(ing)}"
+              title="클릭하면 장바구니 메모에 추가됩니다"
+              class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all active:scale-95 ${
+                inCart
+                  ? 'bg-amber-50 text-amber-700 border border-amber-300'
+                  : 'bg-stone-100 text-stone-600 border border-stone-200 hover:bg-stone-200 hover:text-stone-900'
+              }"
+            >
+              ${inCart ? '🛒 ' : '+ '}${escapeHtml(ing)}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <article class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/80 space-y-3 animate-fade-in">
+            <!-- 상단 타이틀 & 메타 -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-bold text-stone-500 bg-stone-100 px-2 py-0.5 rounded-md">${categoryLabel}</span>
+                  <span class="text-[11px] font-semibold text-stone-500">⏱️ ${recipe.time}분</span>
+                  ${matchBadgeHtml}
+                </div>
+                <h3 class="text-base font-extrabold text-stone-900">${escapeHtml(recipe.name)}</h3>
+              </div>
+            </div>
+
+            <!-- 재료 태그 영역 -->
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap gap-1.5">
+                ${ingredientBadges}
+              </div>
+              ${
+                recipe.missing.length > 0
+                  ? `<p class="text-[11px] text-stone-400">💡 회색 재료(+ 재료명)를 누르면 마트 장바구니 메모에 바로 담깁니다.</p>`
+                  : ''
+              }
+            </div>
+
+            <!-- 3줄 요약 레시피 -->
+            <div class="bg-stone-50 rounded-xl p-3 space-y-1.5 border border-stone-100">
+              <p class="text-[11px] font-bold text-stone-500">📝 3줄 요약 레시피</p>
+              <ol class="text-xs text-stone-700 space-y-1 leading-relaxed list-decimal list-inside">
+                ${recipe.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+              </ol>
+            </div>
+
+            <!-- 하단 액션 버튼 -->
+            <div class="flex items-center gap-2 pt-0.5">
+              <a
+                href="${ytUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-yt-recipe="${escapeHtml(recipe.name)}"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 bg-red-600 hover:bg-red-700 active:scale-[0.98] text-white text-xs font-bold rounded-xl transition-all shadow-sm"
+              >
+                <span>▶</span> 유튜브 레시피 보기
+              </a>
+              <button
+                type="button"
+                data-share-id="${recipe.id}"
+                class="shrink-0 inline-flex items-center justify-center gap-1.5 py-2.5 px-3.5 bg-amber-400 hover:bg-amber-500 active:scale-[0.98] text-stone-900 text-xs font-extrabold rounded-xl transition-all shadow-sm"
+              >
+                <span>💬</span> 카톡 공유 복사
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // 매칭 결과가 적거나(3개 이하) 없을 때: 선택한 재료 조합 유튜브 직접 검색 예외 처리 카드
+      if (hasSelected && recipes.length <= 3) {
+        const comboText = state.selectedIngredients.join(' ');
+        const directYtUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(comboText + ' 요리 레시피')}`;
+        html += `
+          <div class="bg-gradient-to-br from-orange-50 to-amber-50 rounded-2xl p-5 border border-orange-200 text-center space-y-3 animate-fade-in">
+            <div class="text-2xl">🔎</div>
+            <div class="space-y-1">
+              <h3 class="text-sm sm:text-base font-extrabold text-stone-900">
+                ${recipes.length === 0 ? '내장 DB에 딱 맞는 조합이 없어요!' : '더 다양한 레시피를 찾고 계신가요?'}
+              </h3>
+              <p class="text-xs text-stone-600 leading-relaxed">
+                선택하신 <strong>[${escapeHtml(comboText)}]</strong> 조합으로<br/>유튜브에서 바로 인기 레시피를 검색해 보세요!
+              </p>
+            </div>
+            <a
+              href="${directYtUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-yt-fallback="${escapeHtml(comboText)}"
+              class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-all"
+            >
+              <span>▶</span> '${escapeHtml(comboText)}' 유튜브 바로 검색
+            </a>
+          </div>
+        `;
+      }
+
+      els.recipeList.innerHTML = html;
+    }
+
+    function renderCartUI() {
+      const total = state.cart.length;
+      const unchecked = state.cart.filter(i => !i.checked).length;
+
+      els.headerCartBadge.textContent = total;
+      els.floatingCartCount.textContent = total;
+
+      // 하단 플로팅 바 표시 여부
+      els.floatingCartBar.classList.toggle('hidden', total === 0);
+      if (total > 0) {
+        els.floatingCartPreview.textContent = state.cart.map(i => i.name).join(', ');
+      }
+
+      // 모달 내부 리스트 렌더링
+      if (total === 0) {
+        els.cartItemList.innerHTML = `
+          <div class="py-10 text-center space-y-2 text-stone-400">
+            <p class="text-2xl">🧺</p>
+            <p class="text-xs font-medium">장바구니 메모가 비어 있어요.<br/>레시피 카드에서 <strong class="text-stone-600">+ 부족한 재료</strong>를 눌러 담아보세요!</p>
+          </div>
+        `;
+        return;
+      }
+
+      els.cartItemList.innerHTML = state.cart.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border ${
+          item.checked ? 'bg-stone-50 border-stone-100' : 'bg-white border-stone-200'
+        }">
+          <label class="flex items-center gap-2.5 flex-1 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              data-cart-toggle="${idx}"
+              ${item.checked ? 'checked' : ''}
+              class="w-4 h-4 accent-brand-500 rounded cursor-pointer"
+            />
+            <span class="text-sm font-semibold ${
+              item.checked ? 'line-through text-stone-400' : 'text-stone-800'
+            }">
+              ${escapeHtml(item.name)}
+            </span>
+          </label>
+          <button
+            type="button"
+            data-cart-remove="${idx}"
+            aria-label="${escapeHtml(item.name)} 삭제"
+            class="text-xs text-stone-400 hover:text-red-500 px-2 py-1 rounded-lg hover:bg-red-50 transition-colors"
+          >
+            삭제
+          </button>
+        </div>
+      `).join('');
+
+      // 모달 타이틀에 남은 개수 반영
+      els.cartModal.querySelector('#cartModalTitle').innerHTML =
+        `<span>🛒</span> 마트 장바구니 메모 <span class="text-xs font-bold text-brand-600 ml-1">(${unchecked}/${total})</span>`;
+    }
+
+    function renderAll() {
+      renderSelectedArea();
+      renderCategoriesAndIngredients();
+      renderRecipeFilters();
+      renderRecipes();
+      renderCartUI();
+    }
+
+    /* =========================================================================
+       11. 이벤트 바인딩
+    ========================================================================= */
+    // 헤더 제목 클릭 -> 메인 복귀
+    els.homeResetBtn.addEventListener('click', resetToHome);
+
+    // 선택 비우기 버튼
+    els.clearSelectedBtn.addEventListener('click', () => {
+      state.selectedIngredients = [];
+      saveSelected();
+      renderAll();
+      showToast('선택한 재료를 모두 비웠어요.');
+      Analytics.track('clear_selected_ingredients');
+    });
+
+    // 검색 입력 & 제출
+    els.ingredientSearch.addEventListener('input', e => {
+      state.searchQuery = e.target.value;
+      renderSearchSuggestions();
+    });
+
+    els.clearSearchBtn.addEventListener('click', () => {
+      state.searchQuery = '';
+      els.ingredientSearch.value = '';
+      renderSearchSuggestions();
+      els.ingredientSearch.focus();
+    });
+
+    els.searchForm.addEventListener('submit', e => {
+      e.preventDefault();
+      addIngredientFromInput(els.ingredientSearch.value);
+    });
+
+    // 검색 추천 클릭
+    els.searchSuggestionList.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.suggestIng) {
+        toggleIngredient(btn.dataset.suggestIng, 'search_suggestion');
+        state.searchQuery = '';
+        els.ingredientSearch.value = '';
+        renderSearchSuggestions();
+      } else if (btn.dataset.suggestCustom) {
+        addIngredientFromInput(btn.dataset.suggestCustom);
+      }
+    });
+
+    // 선택된 재료 칩 클릭(제거)
+    els.selectedChips.addEventListener('click', e => {
+      const btn = e.target.closest('[data-remove-ing]');
+      if (!btn) return;
+      toggleIngredient(btn.dataset.removeIng, 'selected_chip');
+    });
+
+    // 마트 카테고리 탭 클릭
+    els.categoryTabs.addEventListener('click', e => {
+      const btn = e.target.closest('[data-cat-id]');
+      if (!btn) return;
+      state.activeCategory = btn.dataset.catId;
+      renderCategoriesAndIngredients();
+      Analytics.track('change_category_tab', { category: state.activeCategory });
+    });
+
+    // 식재료 칩 토글
+    els.ingredientChips.addEventListener('click', e => {
+      const btn = e.target.closest('[data-toggle-ing]');
+      if (!btn) return;
+      toggleIngredient(btn.dataset.toggleIng, 'category_chip');
+    });
+
+    // 요리 종류 필터 클릭
+    els.recipeFilterTabs.addEventListener('click', e => {
+      const btn = e.target.closest('[data-filter-id]');
+      if (!btn) return;
+      state.activeFilter = btn.dataset.filterId;
+      renderRecipeFilters();
+      renderRecipes();
+      Analytics.track('change_recipe_filter', { filter: state.activeFilter });
+    });
+
+    // 레시피 리스트 내부 이벤트 위임 (장바구니 추가, 공유 복사, 유튜브 클릭 트래킹)
+    els.recipeList.addEventListener('click', e => {
+      const cartBtn = e.target.closest('[data-add-cart]');
+      if (cartBtn) {
+        addToCart(cartBtn.dataset.addCart, 'recipe_missing_badge');
+        renderRecipes();
+        return;
+      }
+
+      const shareBtn = e.target.closest('[data-share-id]');
+      if (shareBtn) {
+        const recipe = RECIPES.find(r => r.id === Number(shareBtn.dataset.shareId));
+        if (!recipe) return;
+        const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(recipe.name + ' 초간단 레시피')}`;
+        const shareText = [
+          `🍳 [오늘의 추천 요리] ${recipe.name} (${recipe.time}분)`,
+          `📌 재료: ${recipe.ingredients.join(', ')}`,
+          '',
+          `📝 3줄 요약`,
+          ...recipe.steps.map((s, idx) => `${idx + 1}. ${s}`),
+          '',
+          `▶ 유튜브 레시피: ${ytUrl}`,
+          `👉 냉털 & 장보기 밥상에서 찾았어요!`
+        ].join('\n');
+
+        copyText(shareText, '카톡 공유용 레시피가 복사되었어요! 💬');
+        Analytics.track('share_recipe_copy', { recipe_id: recipe.id, recipe_name: recipe.name });
+        return;
+      }
+
+      const ytLink = e.target.closest('[data-yt-recipe]');
+      if (ytLink) {
+        Analytics.track('click_youtube_recipe', { recipe_name: ytLink.dataset.ytRecipe });
+        return;
+      }
+
+      const ytFallback = e.target.closest('[data-yt-fallback]');
+      if (ytFallback) {
+        Analytics.track('click_youtube_fallback', { query_combo: ytFallback.dataset.ytFallback });
+      }
+    });
+
+    // 장바구니 모달 열기/닫기
+    els.openCartHeaderBtn.addEventListener('click', openCartModal);
+    els.openCartFloatingBtn.addEventListener('click', openCartModal);
+    els.closeCartModalBtn.addEventListener('click', closeCartModal);
+    els.cartModal.addEventListener('click', e => {
+      if (e.target === els.cartModal) closeCartModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !els.cartModal.classList.contains('hidden')) {
+        closeCartModal();
+      }
+    });
+
+    // 장바구니 직접 입력
+    els.cartAddForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const val = els.cartManualInput.value.trim();
+      if (!val) return;
+      addToCart(val, 'cart_manual_input');
+      els.cartManualInput.value = '';
+      renderRecipes();
+    });
+
+    // 장바구니 체크/삭제
+    els.cartItemList.addEventListener('change', e => {
+      const cb = e.target.closest('[data-cart-toggle]');
+      if (!cb) return;
+      toggleCartItem(Number(cb.dataset.cartToggle));
+    });
+
+    els.cartItemList.addEventListener('click', e => {
+      const btn = e.target.closest('[data-cart-remove]');
+      if (!btn) return;
+      removeCartItem(Number(btn.dataset.cartRemove));
+      renderRecipes();
+    });
+
+    // 장바구니 복사 / 완료 삭제 / 전체 비우기
+    els.copyCartBtn.addEventListener('click', () => {
+      if (state.cart.length === 0) {
+        showToast('복사할 장바구니 항목이 없어요.');
+        return;
+      }
+      const text = [
+        '🛒 [마트 장바구니 메모]',
+        ...state.cart.map(i => `${i.checked ? '✅' : '⬜'} ${i.name}`)
+      ].join('\n');
+      copyText(text, '장바구니 메모가 복사되었어요! 📋');
+      Analytics.track('copy_cart_memo', { item_count: state.cart.length });
+    });
+
+    els.clearCheckedCartBtn.addEventListener('click', () => {
+      const before = state.cart.length;
+      state.cart = state.cart.filter(i => !i.checked);
+      if (state.cart.length === before) {
+        showToast('체크 완료된 항목이 없어요.');
+        return;
+      }
+      saveCart();
+      renderCartUI();
+      renderRecipes();
+      showToast('체크 완료된 항목을 삭제했어요.');
+    });
+
+    els.clearAllCartBtn.addEventListener('click', () => {
+      if (state.cart.length === 0) return;
+      state.cart = [];
+      saveCart();
+      renderCartUI();
+      renderRecipes();
+      showToast('장바구니 메모를 모두 비웠어요.');
+      Analytics.track('clear_all_cart');
+    });
+
+    /* =========================================================================
+       12. 앱 초기화 실행
+    ========================================================================= */
+    loadStorage();
+    renderAll();
+  </script>
+</body>
+</html>
