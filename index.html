@@ -6,19 +6,23 @@
   <title>냉털 & 장보기 밥상 - 냉장고 파먹기 & 마트 레시피 추천</title>
   <meta name="description" content="집에 남은 반찬이나 마트에서 고른 식재료를 추가하면 만들 수 있는 한식·집밥 요리와 유튜브 레시피를 바로 추천해 드립니다." />
 
-  <!-- =========================================================
-       [GA4 연동 영역] 배포 후 아래 주석을 해제하고 G-XXXXXXXXXX를
-       본인의 Google Analytics 4 측정 ID로 교체하세요.
-  ========================================================== -->
-  <!--
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <!-- GA4: 아래 측정 ID를 웹 스트림의 실제 ID로 교체하세요. -->
   <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){ dataLayer.push(arguments); }
-    gtag('js', new Date());
-    gtag('config', 'G-XXXXXXXXXX');
+    (() => {
+      const measurementId = 'G-925SFKN2L7';
+      if (measurementId === 'G-' + 'XXXXXXXXXX' ||
+          !/^G-[A-Z0-9]+$/.test(measurementId) ||
+          !['http:', 'https:'].includes(location.protocol)) return;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', measurementId);
+      const tag = document.createElement('script');
+      tag.async = true;
+      tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+      document.head.appendChild(tag);
+    })();
   </script>
-  -->
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1281,12 +1285,17 @@
           ta.style.left = '-9999px';
           document.body.appendChild(ta);
           ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
+          try {
+            if (!document.execCommand('copy')) throw new Error('Clipboard copy failed');
+          } finally {
+            ta.remove();
+          }
         }
         showToast(successMsg);
+        return true;
       } catch (e) {
         showToast('복사에 실패했어요. 다시 시도해 주세요.');
+        return false;
       }
     }
 
@@ -1325,10 +1334,12 @@
       const idx = state.selectedIngredients.indexOf(name);
       if (idx > -1) {
         state.selectedIngredients.splice(idx, 1);
-        Analytics.track('remove_ingredient', { ingredient: name, source });
+        Analytics.track('remove_ingredient', { source });
       } else {
         state.selectedIngredients.push(name);
-        Analytics.track('select_ingredient', { ingredient: name, source });
+        Analytics.track('ingredient_select', {
+          ingredient: ALL_KNOWN_INGREDIENTS.includes(name) ? name : 'custom', source
+        });
       }
       saveSelected();
       renderAll();
@@ -1344,10 +1355,10 @@
       if (!state.selectedIngredients.includes(resolved)) {
         state.selectedIngredients.push(resolved);
         saveSelected();
-        Analytics.track('search_add_ingredient', {
-          raw_input: text,
-          resolved_ingredient: resolved,
-          is_synonym: Boolean(mappedFrom)
+        Analytics.track('ingredient_select', {
+          ingredient: ALL_KNOWN_INGREDIENTS.includes(resolved) ? resolved : 'custom',
+          source: 'search_input',
+          is_synonym: Number(Boolean(mappedFrom))
         });
         if (mappedFrom && mappedFrom !== resolved) {
           showToast(`'${mappedFrom}' → '${resolved}' 재료로 연결해 추가했어요!`);
@@ -1392,7 +1403,7 @@
       saveCart();
       renderCartUI();
       showToast(`🛒 '${cleaned}' 장바구니 메모에 추가!`);
-      Analytics.track('add_to_cart', { item_name: cleaned, source });
+      Analytics.track('shopping_list_add', { source, item_count: state.cart.length });
     }
 
     function toggleCartItem(index) {
@@ -1404,10 +1415,10 @@
 
     function removeCartItem(index) {
       if (!state.cart[index]) return;
-      const removed = state.cart.splice(index, 1)[0];
+      state.cart.splice(index, 1);
       saveCart();
       renderCartUI();
-      Analytics.track('remove_from_cart', { item_name: removed.name });
+      Analytics.track('remove_from_cart', { item_count: state.cart.length });
     }
 
     function openCartModal() {
@@ -1625,6 +1636,9 @@
       }).join('');
     }
 
+    let lastResultsKey;
+    const openRecipeIds = new Set();
+
     function renderRecipes() {
       const recipes = getMatchedRecipes();
       const hasSelected = state.selectedIngredients.length > 0;
@@ -1711,20 +1725,20 @@
             </div>
 
             <!-- 3줄 요약 레시피 -->
-            <div class="bg-stone-50 rounded-xl p-3 space-y-1.5 border border-stone-100">
-              <p class="text-[11px] font-bold text-stone-500">📝 3줄 요약 레시피</p>
+            <details data-recipe-id="${recipe.id}" ${openRecipeIds.has(recipe.id) ? "open" : ""} class="bg-stone-50 rounded-xl p-3 space-y-1.5 border border-stone-100">
+              <summary class="cursor-pointer text-[11px] font-bold text-stone-500">📝 3줄 요약 레시피</summary>
               <ol class="text-xs text-stone-700 space-y-1 leading-relaxed list-decimal list-inside">
                 ${recipe.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
               </ol>
-            </div>
+            </details>
 
             <!-- 하단 액션 버튼 -->
-            <div class="flex items-center gap-2 pt-0.5">
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
               <a
                 href="${ytUrl}"
                 target="_blank"
                 rel="noopener noreferrer"
-                data-yt-recipe="${escapeHtml(recipe.name)}"
+                data-yt-recipe="${recipe.id}"
                 class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 bg-red-600 hover:bg-red-700 active:scale-[0.98] text-white text-xs font-bold rounded-xl transition-all shadow-sm"
               >
                 <span>▶</span> 유튜브 레시피 보기
@@ -1736,6 +1750,7 @@
               >
                 <span>💬</span> 카톡 공유 복사
               </button>
+              ${typeof navigator.share === "function" ? `<button type="button" data-native-share-id="${recipe.id}" class="shrink-0 px-3 py-2.5 bg-stone-100 text-stone-800 text-xs font-bold rounded-xl">공유</button>` : ""}
             </div>
           </article>
         `;
@@ -1760,7 +1775,7 @@
               href="${directYtUrl}"
               target="_blank"
               rel="noopener noreferrer"
-              data-yt-fallback="${escapeHtml(comboText)}"
+              data-yt-fallback
               class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-all"
             >
               <span>▶</span> '${escapeHtml(comboText)}' 유튜브 바로 검색
@@ -1770,6 +1785,16 @@
       }
 
       els.recipeList.innerHTML = html;
+
+      const resultsKey = JSON.stringify([state.activeFilter, state.selectedIngredients.slice().sort()]);
+      if (resultsKey !== lastResultsKey) {
+        lastResultsKey = resultsKey;
+        Analytics.track('recipe_results_view', {
+          result_count: recipes.length,
+          selected_count: state.selectedIngredients.length,
+          filter: state.activeFilter
+        });
+      }
     }
 
     function renderCartUI() {
@@ -1918,7 +1943,19 @@
     });
 
     // 레시피 리스트 내부 이벤트 위임 (장바구니 추가, 공유 복사, 유튜브 클릭 트래킹)
-    els.recipeList.addEventListener('click', e => {
+    els.recipeList.addEventListener('toggle', e => {
+      const details = e.target;
+      if (!details.matches('[data-recipe-id]')) return;
+      const recipeId = Number(details.dataset.recipeId);
+      if (details.open && !openRecipeIds.has(recipeId)) {
+        openRecipeIds.add(recipeId);
+        Analytics.track('recipe_open', { recipe_id: recipeId });
+      } else if (!details.open) {
+        openRecipeIds.delete(recipeId);
+      }
+    }, true);
+
+    els.recipeList.addEventListener('click', async e => {
       const cartBtn = e.target.closest('[data-add-cart]');
       if (cartBtn) {
         addToCart(cartBtn.dataset.addCart, 'recipe_missing_badge');
@@ -1926,9 +1963,9 @@
         return;
       }
 
-      const shareBtn = e.target.closest('[data-share-id]');
+      const shareBtn = e.target.closest('[data-share-id], [data-native-share-id]');
       if (shareBtn) {
-        const recipe = RECIPES.find(r => r.id === Number(shareBtn.dataset.shareId));
+        const recipe = RECIPES.find(r => r.id === Number(shareBtn.dataset.shareId ?? shareBtn.dataset.nativeShareId));
         if (!recipe) return;
         const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(recipe.name + ' 초간단 레시피')}`;
         const shareText = [
@@ -1942,20 +1979,30 @@
           `👉 냉털 & 장보기 밥상에서 찾았어요!`
         ].join('\n');
 
-        copyText(shareText, '카톡 공유용 레시피가 복사되었어요! 💬');
-        Analytics.track('share_recipe_copy', { recipe_id: recipe.id, recipe_name: recipe.name });
+        if (shareBtn.hasAttribute('data-native-share-id')) {
+          try {
+            await navigator.share({ title: recipe.name, text: shareText });
+            Analytics.track('share_native', { recipe_id: recipe.id });
+          } catch (error) {
+            if (error.name !== 'AbortError') {
+              showToast('공유에 실패했어요. 카톡 공유 복사를 이용해 주세요.');
+            }
+          }
+        } else if (await copyText(shareText, '카톡 공유용 레시피가 복사되었어요! 💬')) {
+          Analytics.track('share_copy', { recipe_id: recipe.id, source: 'recipe' });
+        }
         return;
       }
 
       const ytLink = e.target.closest('[data-yt-recipe]');
       if (ytLink) {
-        Analytics.track('click_youtube_recipe', { recipe_name: ytLink.dataset.ytRecipe });
+        Analytics.track('youtube_click', { recipe_id: Number(ytLink.dataset.ytRecipe), source: 'recipe' });
         return;
       }
 
       const ytFallback = e.target.closest('[data-yt-fallback]');
       if (ytFallback) {
-        Analytics.track('click_youtube_fallback', { query_combo: ytFallback.dataset.ytFallback });
+        Analytics.track('youtube_click', { source: 'ingredient_search', selected_count: state.selectedIngredients.length });
       }
     });
 
@@ -1997,7 +2044,7 @@
     });
 
     // 장바구니 복사 / 완료 삭제 / 전체 비우기
-    els.copyCartBtn.addEventListener('click', () => {
+    els.copyCartBtn.addEventListener('click', async () => {
       if (state.cart.length === 0) {
         showToast('복사할 장바구니 항목이 없어요.');
         return;
@@ -2006,8 +2053,10 @@
         '🛒 [마트 장바구니 메모]',
         ...state.cart.map(i => `${i.checked ? '✅' : '⬜'} ${i.name}`)
       ].join('\n');
-      copyText(text, '장바구니 메모가 복사되었어요! 📋');
-      Analytics.track('copy_cart_memo', { item_count: state.cart.length });
+      const itemCount = state.cart.length;
+      if (await copyText(text, '장바구니 메모가 복사되었어요! 📋')) {
+        Analytics.track('share_copy', { source: 'shopping_list', item_count: itemCount });
+      }
     });
 
     els.clearCheckedCartBtn.addEventListener('click', () => {
